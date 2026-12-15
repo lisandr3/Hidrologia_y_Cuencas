@@ -1,0 +1,83 @@
+
+name: Crear estructura del curso de Hidrologia
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  crear-estructura:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+
+      - name: Crear estructura de directorios
+        shell: bash
+        run: |
+          set -e
+
+          # Recursos graficos
+          mkdir -p assets/logos
+          mkdir -p assets/fonts
+          mkdir -p assets/images
+          mkdir -p assets/diagrams
+          mkdir -p assets/icons
+
+          # Estilos y programacion
+          mkdir -p css
+          mkdir -p js
+          mkdir -p vendor
+
+          # Material academico
+          mkdir -p clases
+          mkdir -p simuladores
+          mkdir -p materiales
+          mkdir -p bibliografia
+
+          # Crear carpetas para las 20 clases
+          for i in $(seq -w 1 20); do
+            mkdir -p "clases/clase-$i"
+          done
+
+          # Crear archivos principales sin sobrescribir
+          for archivo in \
+            index.html \
+            css/theme.css \
+            css/animations.css \
+            js/main.js \
+            js/simulations.js; do
+            if [ ! -e "$archivo" ]; then
+              touch "$archivo"
+            fi
+          done
+
+          # Crear HTML para cada clase
+          for i in $(seq -w 1 20); do
+            archivo="clases/clase-$i/index.html"
+            if [ ! -e "$archivo" ]; then
+              touch "$archivo"
+            fi
+          done
+
+          # Conservar directorios vacios en Git
+          find assets vendor simuladores materiales bibliografia \
+            -type d -empty -exec touch {}/.gitkeep \;
+
+      - name: Guardar cambios en GitHub
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .
+
+          if git diff --cached --quiet; then
+            echo "La estructura ya existe."
+          else
+            git commit -m "Crear estructura inicial del curso de Hidrologia"
+            git push
+          fi

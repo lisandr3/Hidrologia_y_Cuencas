@@ -580,7 +580,6 @@ function mountGame(root,k){
  controls();draw();root.tick=()=>paint(++frame);root.sync=()=>{controls();draw()}
 }
 setInterval(()=>$$('.active .mission').forEach(el=>el.tick?.()),110)
-
 const deck=$('#deck');let current=0,activeDetail=null,stack=[];
 const all=SLIDES.map((s,i)=>{let el=document.createElement('section');el.className='slide '+(i%3===0?'blue':'');el.dataset.slide=i+1;el.innerHTML=slideHTML(s,i);deck.appendChild(el);return el});
 function resize(){let viewport=$('#viewport'),k=Math.min(viewport.clientWidth/1440,viewport.clientHeight/810);deck.style.transform='scale('+k+')'}
